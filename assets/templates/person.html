@@ -1,0 +1,8 @@
+{{define "title"}}{{t "digests_of" .Channel.Title}}{{end}}
+{{define "main"}}{{$view := .}}
+<nav class="muted"><a href="/">{{t "home"}}</a></nav>
+<h1>{{t "digests_of" .Channel.Title}}</h1>
+{{with .Months}}<div class="months">
+{{range .}}<a class="card" href="{{address $view.Channel.ID .Month}}"><strong>{{.Month}}</strong></a>
+{{end}}</div>{{else}}<p class="muted">{{t "no_issue"}}</p>{{end}}
+{{end}}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "channel": "alice",
+  "issues": [
+    {
+      "id": "2026-09-27",
+      "date": "2026-09-27",
+      "generated_at": "2026-09-27T07:30:12+02:00",
+      "headline": "Bridge opening delayed again",
+      "summary": "The bridge is delayed again.\nA compiler release drops two platforms.",
+      "stats": {
+        "stories": 3,
+        "articles_received": 214
+      },
+      "href": "issues/2026-09-27.35fc8821b46a.json"
+    },
+    {
+      "id": "2026-09-26",
+      "date": "2026-09-26",
+      "generated_at": "2026-09-26T07:30:09+02:00",
+      "summary": "A quiet day.",
+      "stats": {
+        "stories": 1,
+        "articles_received": 180
+      },
+      "href": "issues/2026-09-26.8f317d1b0b79.json"
+    }
+  ]
+}

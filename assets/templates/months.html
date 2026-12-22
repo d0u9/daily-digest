@@ -1,0 +1,13 @@
+{{define "title"}}{{t "all_months"}}{{end}}
+{{define "main"}}
+<nav class="muted"><a href="/">{{t "home"}}</a></nav>
+<h1>{{t "all_months"}}</h1>
+{{range .Years}}<section>
+<h2>{{.Year}}</h2>
+<div class="months">
+{{range .Months}}<a class="card" href="/months/{{.Month}}"><strong>{{date "month_card_format" .Month}}</strong>
+<div class="muted">{{t "days" (len .Days)}} · {{range $i, $c := .Channels}}{{if $i}}{{t "comma"}}{{end}}{{.Title}}{{end}}</div></a>
+{{end}}</div>
+</section>
+{{else}}<p>{{t "no_issue"}}</p>{{end}}
+{{end}}

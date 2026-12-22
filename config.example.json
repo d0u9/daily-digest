@@ -1,0 +1,17 @@
+{
+  "listen": ":8080",
+  "data_dir": "testdata/news",
+  "assets_dir": "assets",
+  "language": "zh",
+  "remember": "8760h",
+  "timeouts": {
+    "read_header": "10s",
+    "write": "30s",
+    "idle": "2m",
+    "shutdown": "8s"
+  },
+  "log": {
+    "level": "info",
+    "format": "text"
+  }
+}

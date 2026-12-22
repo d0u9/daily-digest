@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "channel": "alice",
+  "issues": [
+    {
+      "id": "2026-08-31",
+      "date": "2026-08-31",
+      "generated_at": "2026-08-31T07:30:10+02:00",
+      "headline": "Library extends its opening hours",
+      "summary": "The month ends quietly.",
+      "stats": {
+        "stories": 1
+      },
+      "href": "issues/2026-08-31.808b66e2353f.json"
+    }
+  ]
+}

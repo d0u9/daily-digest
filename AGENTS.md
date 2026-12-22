@@ -186,7 +186,7 @@ in it, even temporarily or in an untracked or ignored file.**
 
 `daily-digest` is a service that shows the news JSON published by `ai-digest`
 as web pages. `ai-digest` owns the news data contract; this project only reads
-it.
+it. See [README.md](README.md).
 
 - **Storage policy.** None: the service keeps no state and only reads the
   published data. Real news data stays outside this repository, ignored files
@@ -196,6 +196,7 @@ it.
   HTTP) imports `news`; `main.go` wires them together.
 - **Files.** `config` reads the configuration file, `news` the data directory,
   `web` the assets and, through `news`, the published files. Nothing writes.
+- **Ownership table.** [OWNERSHIP.md](OWNERSHIP.md).
 - **Logging.** `log/slog` is the abstraction; `main.go` alone builds the
   handler, on standard error. `error`: a request or start failed; `warn`: the
   HTTP server reports a client fault; `info`: start and stop; `debug`: a fault
@@ -203,3 +204,19 @@ it.
   that starts again.
 - **Function length.** At most 100 lines.
 - **Formats.** Change in place; no old format is kept working.
+- **Checks.** The command under "Checks" in the README.
+- **Guards**, all in `guard_test.go`: `TestGuardImports` (modules),
+  `TestGuardLogging`, `TestGuardSideEffects` (no writes, processes or embedded
+  files), `TestGuardFiles` (who reads files, and no absolute path in the code),
+  `TestGuardFunctionLength`, `TestGuardLanguage`,
+  `TestGuardOwnershipTable` and `TestGuardRulesFile` (this list).
+- **Rules without a guard**, kept by review: storage, scope of action and
+  approvals, which are about actions and not code; private data, because a list
+  of what to look for would publish it; one owner per fact, kinds behind an
+  abstraction, authored data, other data in code, shared layers that name a
+  feature and errors handled once, which need judgement; duplicate functions
+  and record shapes, because the code is still small enough to read whole.
+- **Known violations.**
+  - The log goes to standard error only; its destination is not a setting. The
+    service writes no files, and standard output is not for logs.
+  - The addresses in `testdata/news` are under `.example`, not `example.com`.

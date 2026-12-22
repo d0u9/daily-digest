@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "channel": "alice",
+  "id": "2026-09-27",
+  "date": "2026-09-27",
+  "generated_at": "2026-09-27T07:30:12+02:00",
+  "headline": "Bridge opening delayed again",
+  "summary": "The bridge is delayed again.\nA compiler release drops two platforms.",
+  "stats": {
+    "stories": 3,
+    "articles_received": 214
+  },
+  "highlights": [
+    {
+      "story": "bridge",
+      "why": "Explains who pays for the delay."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Local",
+      "summary": "The bridge dominates.",
+      "stories": [
+        "bridge",
+        "notice"
+      ]
+    },
+    {
+      "title": "Technology",
+      "stories": [
+        "compiler"
+      ]
+    }
+  ],
+  "stories": {
+    "bridge": {
+      "title": "Bridge opening delayed again",
+      "summary": "The council asks for a review of the contract.",
+      "articles": [
+        {
+          "title": "Bridge opening delayed again",
+          "url": "https://news.example/bridge",
+          "published_at": "2026-09-27T04:10:00Z",
+          "source": {
+            "name": "Example News",
+            "site": "news.example"
+          }
+        },
+        {
+          "title": "Council wants answers on the bridge",
+          "url": "https://bulletin.example/council",
+          "published_at": "2026-09-27T05:00:00Z",
+          "source": {
+            "name": "Town Bulletin",
+            "site": "bulletin.example"
+          }
+        }
+      ]
+    },
+    "notice": {
+      "title": "A notice without a link",
+      "articles": [
+        {
+          "title": "A notice without a link"
+        }
+      ]
+    },
+    "compiler": {
+      "title": "Compiler release drops two old platforms",
+      "summary": "Users of the old platforms must stay on the last release.",
+      "articles": [
+        {
+          "title": "Compiler release drops two old platforms",
+          "url": "https://tech.example/compiler",
+          "published_at": "2026-09-26T18:00:00+02:00",
+          "source": {
+            "name": "Sample Tech",
+            "site": "tech.example"
+          }
+        }
+      ]
+    }
+  }
+}

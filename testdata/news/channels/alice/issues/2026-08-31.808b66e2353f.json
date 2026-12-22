@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "channel": "alice",
+  "id": "2026-08-31",
+  "date": "2026-08-31",
+  "generated_at": "2026-08-31T07:30:10+02:00",
+  "headline": "Library extends its opening hours",
+  "summary": "The month ends quietly.",
+  "stats": {
+    "stories": 1
+  },
+  "highlights": [
+    {
+      "story": "library",
+      "why": "Short and useful."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Local",
+      "stories": [
+        "library"
+      ]
+    }
+  ],
+  "stories": {
+    "library": {
+      "title": "Library extends its opening hours",
+      "summary": "Open until nine from Monday.",
+      "articles": [
+        {
+          "title": "Library extends its opening hours",
+          "url": "https://news.example/library",
+          "source": {
+            "name": "Example News",
+            "site": "news.example"
+          }
+        }
+      ]
+    }
+  }
+}

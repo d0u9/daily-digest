@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "generated_at": "2026-09-27T08:01:00+02:00",
+  "channels": [
+    {
+      "id": "alice",
+      "title": "alice",
+      "href": "channels/alice/channel.f2fb7a15ca6f.json"
+    },
+    {
+      "id": "bob",
+      "title": "bob",
+      "href": "channels/bob/channel.e3545ff88399.json"
+    },
+    {
+      "id": "carol",
+      "title": "carol",
+      "href": "channels/carol/channel.f526cd829ffc.json"
+    },
+    {
+      "id": "science-weekly",
+      "title": "Science, weekly",
+      "href": "channels/science-weekly/channel.30a81755bd44.json"
+    }
+  ]
+}

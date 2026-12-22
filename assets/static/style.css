@@ -1,0 +1,328 @@
+/* ---- tokens -------------------------------------------------------------------
+   One type scale, one spacing step (4px) and one set of colours for every page.
+   Sizes: 12 caption, 13 meta, 15 interface text, 17 reading text, 20 section
+   heading, 28 page title; numbers read at a glance are larger. */
+:root {
+  --fg: #1d1d1f; --muted: #636368; --faint: #6c6c71; --bg: #f5f5f7; --card: #fff; --line: #e5e5ea;
+  --link: #0a58ca; --accent-soft: #eaf1fd; --hover: #f0f0f3;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 1px 1px rgba(0, 0, 0, .02);
+  --radius: 14px;
+  --gap: 16px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #f2f2f7; --muted: #a1a1a6; --faint: #98989d; --bg: #000; --card: #1c1c1e; --line: #2c2c2e;
+    --link: #6ea8fe; --accent-soft: #16243a; --hover: #2c2c2e;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+/* These are cut to their lines, and would cut an outline around them too. */
+.titles :focus-visible, .top-title:focus-visible { outline-offset: -2px; }
+h1 { font-size: 28px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; margin: 0 0 4px; }
+h2 { font-size: 20px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.muted { color: var(--muted); }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px 20px; margin: 10px 0; box-shadow: var(--shadow);
+}
+ul { padding-left: 1.2em; }
+li { overflow-wrap: anywhere; }
+nav { margin-bottom: 16px; font-size: 13px; }
+a.card { display: block; color: inherit; }
+a.card:hover { text-decoration: none; border-color: var(--link); }
+
+/* A segmented control, for choosing whose digest to read. */
+.tabs { display: inline-flex; background: var(--hover); border-radius: 999px; padding: 3px; gap: 2px; }
+.tabs a {
+  color: var(--muted); font-size: 13px; font-weight: 500;
+  padding: 4px 14px; border-radius: 999px; text-decoration: none; line-height: 1.5;
+}
+.tabs a:hover { color: var(--fg); }
+.tabs [aria-current] { background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+  background: var(--hover); color: var(--fg); font-size: 13px; line-height: 1.5;
+  white-space: nowrap;
+}
+a.chip:hover { background: var(--accent-soft); color: var(--link); text-decoration: none; }
+.chip-count { color: var(--faint); font-variant-numeric: tabular-nums; font-size: 12px; }
+
+/* ---- lists of days and months ------------------------------------------------ */
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 8px; }
+.people .card { margin: 0; }
+.day p { margin: 6px 0 0; }
+.day .top { font-weight: 600; }
+.empty { opacity: .6; }
+.months { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.months .card { margin: 0; }
+
+/* ---- home: a portal of blocks, exactly one screen -------------------------- */
+main:has(.portal) { max-width: 1600px; padding: 0 24px; }
+.portal { display: flex; flex-direction: column; gap: 12px; height: 100svh; min-height: 600px; padding: 16px 0 12px; }
+.dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+.dash-head h1 { margin: 0; font-size: 24px; }
+.dash-sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.dash-actions { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.button {
+  padding: 7px 18px; border-radius: 999px; background: var(--link); color: var(--card);
+  font-size: 14px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+.button:hover { text-decoration: none; filter: brightness(1.1); }
+.portal-foot { margin: auto 0 0; text-align: center; }
+
+/* Every section is in sight; only a small screen needs the bar. */
+.portal .toc { display: none; }
+/* The headlines and the summary on the left, every section on the right. */
+.cards { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 3fr); gap: 12px; }
+.cards-lead { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.cards-sections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; min-height: 0; }
+/* Each column shares its height among its own blocks, so a number of sections
+   that three does not divide leaves no hole. Twelve rows divide by two, three
+   and four blocks; the counts follow from how many sections there are. */
+@media (min-width: 1001px) {
+  .cards-sections { --a: 12; --b: 12; --c: 12; grid-auto-flow: row dense; }
+  .cards-sections:has(> :nth-child(4)) { --a: 6; }
+  .cards-sections:has(> :nth-child(5)) { --b: 6; }
+  .cards-sections:has(> :nth-child(6)) { --c: 6; }
+  .cards-sections:has(> :nth-child(7)) { --a: 4; }
+  .cards-sections:has(> :nth-child(8)) { --b: 4; }
+  .cards-sections:has(> :nth-child(9)) { --c: 4; }
+  .cards-sections:has(> :nth-child(10)) { --a: 3; }
+  .cards-sections:has(> :nth-child(11)) { --b: 3; }
+  .cards-sections:has(> :nth-child(12)) { --c: 3; }
+  .cards-sections > :nth-child(3n + 1) { grid-column: 1; grid-row: span var(--a); }
+  .cards-sections > :nth-child(3n + 2) { grid-column: 2; grid-row: span var(--b); }
+  .cards-sections > :nth-child(3n) { grid-column: 3; grid-row: span var(--c); }
+}
+.block { display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 12px 16px 8px; overflow: hidden; }
+.front-block { flex: 3 1 0; }
+.summary-block { flex: 2 1 0; }
+.block > h2 { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15px; }
+.block > h2::before { content: ""; width: 4px; height: 1.05em; border-radius: 2px; background: var(--link); }
+.block > h2 a { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--fg); }
+.block > h2 a > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.block > h2 a:hover { color: var(--link); text-decoration: none; }
+.block .count {
+  padding: 1px 7px; border-radius: 999px; background: var(--hover); color: var(--muted); font-size: 11px; font-weight: 500;
+}
+
+/* A block shows as many whole items as it has room for: the first one that
+   does not fit starts a second column, which is out of sight. */
+.titles {
+  flex: 1; min-height: 0; display: flex; flex-flow: column wrap; align-content: flex-start; overflow: hidden;
+  list-style: none; margin: 0; padding: 0;
+}
+/* The first story leads with its summary; the others are a line each. Both
+   have one height everywhere, so the lines of blocks side by side agree. */
+.titles li { flex: none; width: 100%; }
+.titles .line { display: flex; align-items: center; gap: 9px; min-height: 36px; }
+.line::before { content: ""; flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--faint); }
+.line-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); font-size: 14px; }
+.titles li:not(.line) + .line { margin-top: 4px; }
+/* The summary is one text: what does not fit scrolls. */
+.fits { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.title, .gist, .top-title, .top-why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.title { color: var(--fg); font-size: 15px; font-weight: 600; line-height: 1.4; -webkit-line-clamp: 1; }
+.gist { min-height: 3em; margin-top: 3px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+/* The first headline is what the eye should meet first. */
+.front-block { border-color: transparent; background: var(--accent-soft); }
+.top-title { flex: none; margin-top: 4px; color: var(--fg); font-size: 24px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; -webkit-line-clamp: 3; }
+.top-why { flex: none; margin: 8px 0 10px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.front-block .titles { counter-reset: headline 1; }
+.front-block .line { flex: 1 0 auto; border-top: 1px solid color-mix(in srgb, var(--link) 16%, transparent); }
+.front-block .line::before {
+  counter-increment: headline; content: counter(headline); width: 1em; height: auto; border-radius: 0; background: none;
+  color: var(--link); font-size: 14px; font-weight: 700; text-align: center;
+}
+.front-block .line-text { font-weight: 600; }
+.title:hover, .top-title:hover, .line-text:hover { color: var(--link); }
+.fits p { margin: 0 0 6px; font-size: 13px; line-height: 1.6; }
+.fits p:first-child { font-weight: 600; }
+@media (min-width: 1001px) and (min-height: 780px) {
+  .front-block .line { padding: 4px 0; }
+  .front-block .line-text {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: 15px; line-height: 1.45;
+  }
+  .fits p { margin-bottom: 8px; font-size: 14px; line-height: 1.65; }
+}
+
+/* A small screen scrolls: one block below the other, a few stories each, and
+   the sections in reach at the top. */
+@media (max-width: 1000px) {
+  main:has(.portal) { padding: 0 16px; }
+  .portal { height: auto; min-height: 0; padding: 20px 0 32px; }
+  .portal .toc { display: flex; }
+  .portal-foot { margin-top: 12px; }
+  .cards, .cards-lead { display: flex; flex-direction: column; }
+  .cards-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
+  .block { padding: 16px 18px 10px; scroll-margin-top: 60px; }
+  .front-block, .summary-block { flex: none; }
+  .block > h2 { margin-bottom: 8px; font-size: 18px; }
+  .titles { display: block; }
+  .titles .line { align-items: baseline; min-height: 0; padding: 7px 0; }
+  .line::before { transform: translateY(-3px); }
+  .front-block .line::before { transform: none; }
+  .line-text {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: 15px; line-height: 1.5;
+  }
+  .titles li:nth-child(n + 5) { display: none; }
+  .title { font-size: 16px; -webkit-line-clamp: 2; }
+  .gist { min-height: 0; margin-top: 4px; font-size: 14px; line-height: 1.6; }
+  .top-title { font-size: 22px; }
+  .top-why { font-size: 14px; }
+  .fits p { margin-bottom: 8px; font-size: 16px; line-height: 1.7; }
+}
+@media (max-width: 640px) {
+  .dash-head { flex-direction: column; align-items: stretch; }
+  .cards-sections { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The articles worth opening: the title, its source, then why, each on its own line. */
+.picks { list-style: none; margin: 0; padding: 0; counter-reset: pick; }
+.picks li {
+  counter-increment: pick; position: relative; display: flex; flex-direction: column; gap: 2px;
+  padding: 10px 0 10px 32px; border-top: 1px solid var(--line);
+}
+.picks li:first-child { border-top: 0; padding-top: 2px; }
+.picks li::before {
+  content: counter(pick); position: absolute; left: 0; top: 12px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--link); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center;
+}
+.picks li:first-child::before { top: 4px; }
+.pick-title { color: var(--fg); font-weight: 600; line-height: 1.45; }
+.pick-why { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+/* ---- one digest, laid out for reading ------------------------------------- */
+main:has(.reader) { max-width: 800px; padding-top: 28px; }
+.reader-head { margin-bottom: 24px; }
+.reader-head h1 .muted { font-weight: 400; font-size: 20px; margin-left: 4px; }
+.reader-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0 10px; font-size: 13px; }
+.digest { font-size: 17px; line-height: 1.8; }
+.lead {
+  margin: 0 0 16px; padding: 18px 24px 20px; border-radius: var(--radius); background: var(--card);
+  border: 1px solid var(--line); box-shadow: var(--shadow);
+  font-size: 16px; line-height: 1.75;
+}
+.lead .lead-label {
+  margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .08em; color: var(--link);
+}
+.lead p { margin: 0; max-width: 42em; text-wrap: pretty; }
+.lead p + p { margin-top: 8px; }
+/* The first sentence is the day's headline. */
+.lead p:first-of-type { font-size: 17px; font-weight: 600; color: var(--fg); }
+/* The sections, kept in reach while scrolling. Wrapped where there is room;
+   one swipeable row on a phone, where a mouse wheel is not the only way. */
+.toc {
+  position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 0 -16px; padding: 10px 16px; background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: saturate(1.8) blur(12px); -webkit-backdrop-filter: saturate(1.8) blur(12px);
+}
+.toc::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) {
+  .toc { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .toc .chip { flex-shrink: 0; white-space: nowrap; }
+  /* Home and top stay put while the sections slide under them. */
+  .toc-fixed {
+    position: sticky; left: -16px; z-index: 1; flex-shrink: 0;
+    margin: -10px 0 -10px -16px; padding: 10px 8px 10px 16px; background: var(--bg);
+  }
+}
+.toc .toc-nav { font-weight: 600; }
+.toc-fixed { display: flex; gap: 8px; }
+.toc .chip[aria-current="true"] { background: var(--fg); color: var(--bg); }
+.toc .chip[aria-current="true"] .chip-count { color: inherit; opacity: .7; }
+.digest h2 { font-size: 20px; margin: 36px 0 6px; }
+.digest h2 .count { font-size: 13px; font-weight: 500; color: var(--faint); margin-left: 4px; }
+.d-section { scroll-margin-top: 56px; }
+/* Each section starts with a rule and a marked heading, so where one ends
+   and the next begins is plain even between two items in a similar voice. */
+.d-section + .d-section { margin-top: 48px; padding-top: 4px; border-top: 2px solid var(--line); }
+.d-section > h2 {
+  display: flex; align-items: center; gap: 10px; margin-top: 28px; font-size: 22px;
+}
+.d-section > h2::before {
+  content: ""; width: 5px; height: 1.05em; border-radius: 3px; background: var(--link);
+}
+.d-section > h2 .count {
+  margin-left: 0; padding: 1px 9px; border-radius: 999px; background: var(--hover);
+  font-size: 13px; line-height: 1.6; color: var(--muted);
+}
+.d-summary { margin: 0 0 8px; font-size: 15px; line-height: 1.7; color: var(--muted); }
+.picks-block .picks { font-size: 15px; }
+.picks-block .pick-title { font-size: 17px; }
+.picks-block .pick-why { font-size: 15px; }
+.items { list-style: none; margin: 0; padding: 0; }
+.items li { padding: 14px 0; border-top: 1px solid var(--line); }
+.items li:first-child { border-top: 0; }
+.item-title { font-weight: 600; line-height: 1.5; color: var(--fg); }
+a.item-title:hover, a.pick-title:hover { color: var(--link); }
+.ext { font-size: .7em; margin-left: 4px; color: var(--faint); font-weight: 400; }
+.item-meta { display: block; font-size: 12px; line-height: 1.6; color: var(--faint); margin-top: 2px; }
+.item-note { margin: 4px 0 0; font-size: 16px; line-height: 1.75; }
+.day-pager {
+  display: flex; justify-content: space-between; gap: 16px; margin: 40px 0 0; padding-top: 16px;
+  border-top: 1px solid var(--line); font-size: 14px;
+}
+@media (max-width: 600px) {
+  .digest { font-size: 16px; }
+  .lead { padding: 14px 16px 16px; font-size: 15px; }
+  .lead p:first-of-type { font-size: 16px; }
+  .item-note { font-size: 15px; }
+}
+
+/* ---- days along a line ----------------------------------------------------- */
+.timeline { --rail: 104px; }
+.tl-month-head {
+  position: sticky; top: 0; z-index: 2; margin: 0; padding: 12px 0 8px;
+  background: var(--bg); box-shadow: 0 8px 8px -8px var(--bg); font-size: 17px;
+}
+.tl-month-head a { color: var(--fg); }
+.tl-days { list-style: none; margin: 0; padding: 0; position: relative; }
+.tl-days::before {
+  content: ""; position: absolute; top: 6px; bottom: 6px; left: calc(var(--rail) - 16px);
+  width: 2px; background: var(--line);
+}
+.tl-day { display: grid; grid-template-columns: var(--rail) 1fr; margin: 0 0 22px; }
+.tl-date {
+  position: sticky; top: 48px; align-self: start; display: flex; flex-direction: column;
+  padding-right: 28px; line-height: 1.3; font-size: 13px;
+}
+.tl-md { font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
+.tl-dot {
+  position: absolute; left: calc(var(--rail) - 21px); top: 4px; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--bg); border: 2px solid var(--link);
+}
+.tl-body { min-width: 0; }
+.tl-body .people { margin-top: 6px; }
+.tl-body .summary {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.7;
+}
+@media (max-width: 600px) {
+  .timeline { --rail: 22px; }
+  .tl-day { grid-template-columns: 1fr; padding-left: var(--rail); }
+  .tl-days::before { left: 5px; }
+  .tl-date { position: static; flex-direction: row; gap: 8px; padding: 0; }
+  .tl-dot { left: 0; }
+}
+
+/* What the published data allows beyond the pages above: several paragraphs
+   in one text, and several articles on one story. */
+.day p, .item-note { white-space: pre-line; }
+.more { margin-top: 6px; padding: 0; list-style: none; font-size: 14px; }
+.items .more li { padding: 2px 0; border: 0; }

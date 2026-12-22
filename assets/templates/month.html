@@ -1,0 +1,22 @@
+{{define "title"}}{{.Month.Month}}{{end}}
+{{define "main"}}
+<nav class="muted"><a href="/">{{t "home"}}</a> · <a href="/months">{{t "all_months"}}</a>{{with .Older}} · <a href="/months/{{.Month}}">← {{.Month}}</a>{{end}}{{with .Newer}} · <a href="/months/{{.Month}}">{{.Month}} →</a>{{end}}</nav>
+<h1>{{.Month.Month}}</h1>
+<div class="timeline">{{template "month" .Month}}</div>
+{{end}}
+{{define "month"}}<section class="tl-month">
+<h2 class="tl-month-head"><a href="/months/{{.Month}}">{{date "month_format" .Month}}</a></h2>
+<ol class="tl-days">
+{{range .Days}}<li class="tl-day">
+<div class="tl-date"><span class="tl-dot" aria-hidden="true"></span><span class="tl-md">{{date "day_format" .Date}}</span><span class="muted">{{weekday .Date}}</span></div>
+<div class="tl-body"><div class="people">
+{{range .People}}{{$channel := .Channel}}{{range .Issues}}<a class="card day" href="{{address $channel.ID .Date .ID}}">
+<strong>{{$channel.Title}}</strong> <span class="muted">· {{t "stories" .Stats.Stories}}</span>
+{{with .Headline}}<p class="top">{{.}}</p>{{end}}
+<p class="summary">{{.Summary}}</p>
+</a>
+{{else}}<div class="card day empty"><strong>{{$channel.Title}}</strong><p class="muted">{{t "none_that_day"}}</p></div>
+{{end}}{{end}}</div></div>
+</li>
+{{end}}</ol>
+</section>{{end}}

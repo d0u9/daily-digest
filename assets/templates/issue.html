@@ -1,0 +1,58 @@
+{{define "title"}}{{.Channel.Title}} · {{date "date_format" .Date}}{{end}}
+{{define "main"}}{{$view := .}}
+<div class="reader">
+<nav class="muted"><a href="/">{{t "home"}}</a> · <a href="{{address .Channel.ID}}">{{t "digests_of" .Channel.Title}}</a>{{with .Issue}} · <a href="{{address $view.Channel.ID .Month}}">{{date "month_name_format" .Date}}</a>{{end}}</nav>
+<header class="reader-head">
+<h1>{{date "date_format" .Date}} <span class="muted">{{weekday .Date}}</span></h1>
+<div class="reader-meta">
+{{if gt (len .Channels) 1}}<span class="tabs" role="group" aria-label="{{t "whose"}}">
+{{range .Channels}}<a{{if eq .ID $view.Channel.ID}} aria-current="page"{{end}} href="{{address .ID $view.Date}}">{{.Title}}</a>
+{{end}}</span>{{end}}
+{{with .Issue}}<span class="muted">{{template "stats" .}} · {{t "generated" (clock .GeneratedAt .GeneratedAt)}}</span>{{end}}
+</div>
+</header>
+{{with .Issue}}{{template "digest" .}}{{else}}<p class="muted">{{t "no_issue_that_day" .Channel.Title}}</p>{{end}}
+<nav class="day-pager">
+{{with .Older}}<a href="{{address $view.Channel.ID .Date .ID}}">← {{date "date_format" .Date}}</a>{{else}}<span></span>{{end}}
+{{with .Newer}}<a href="{{address $view.Channel.ID .Date .ID}}">{{date "date_format" .Date}} →</a>{{else}}<span></span>{{end}}
+</nav>
+</div>
+{{end}}
+{{define "digest"}}{{$issue := .}}
+<article class="digest">
+{{with sentences .Summary}}<section class="lead" aria-label="{{t "summary"}}">
+<h2 class="lead-label">{{t "summary"}}</h2>
+{{range .}}<p>{{.}}</p>
+{{end}}</section>{{end}}
+{{if gt (len .Sections) 1}}<nav class="toc" aria-label="{{t "sections"}}">
+<span class="toc-fixed"><a class="chip toc-nav" href="/">{{t "home"}}</a><a class="chip toc-nav" href="#top">{{t "top"}}</a></span>
+{{range $i, $s := .Sections}}<a class="chip" href="#section-{{add $i 1}}">{{.Title}}<span class="chip-count">{{len .Stories}}</span></a>
+{{end}}</nav>{{end}}
+{{with .Highlights}}<section class="picks-block">
+<h2>{{t "highlights"}}</h2>
+<ol class="picks">
+{{range .}}{{$why := .Why}}{{with index $issue.Stories .Story}}<li>
+{{template "story-title" (titled "pick-title" true .)}}
+{{template "source" (sourced $issue .Lead)}}
+<span class="pick-why">{{$why}}</span>
+</li>
+{{end}}{{end}}</ol>
+</section>{{end}}
+{{range $i, $s := .Sections}}<section class="d-section" id="section-{{add $i 1}}">
+<h2>{{.Title}} <span class="count">{{len .Stories}}</span></h2>
+{{with .Summary}}<p class="d-summary">{{.}}</p>{{end}}
+<ul class="items">
+{{range .Stories}}{{with index $issue.Stories .}}<li>
+{{template "story-title" (titled "item-title" true .)}}
+{{template "source" (sourced $issue .Lead)}}
+{{with .Summary}}<p class="item-note">{{.}}</p>{{end}}
+{{with .Others}}<ul class="more">
+{{range .}}<li>{{if .Link}}<a href="{{.Link}}" rel="noopener noreferrer" target="_blank">{{or .Title .Link}}</a>{{else}}{{.Title}}{{end}} <span class="muted">{{.Source.Name}}</span></li>
+{{end}}</ul>{{end}}
+</li>
+{{end}}{{end}}</ul>
+</section>
+{{else}}<p class="muted">{{t "no_stories"}}</p>{{end}}
+</article>
+{{end}}
+{{define "source"}}<span class="item-meta">{{.Article.Source.Name}}{{if not .Article.PublishedAt.IsZero}} · {{clock .Article.PublishedAt .Issue.GeneratedAt}}{{end}}</span>{{end}}

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/favicon.svg">
+<title>{{block "title" .}}{{t "site"}}{{end}}</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<main>{{template "main" .}}</main>
+</body>
+</html>
+{{define "story-title"}}{{$link := .Story.Lead.Link}}{{$heading := .Story.Heading}}{{if $link}}<a class="{{.Class}}" href="{{$link}}" title="{{$heading}}" rel="noopener noreferrer" target="_blank">{{.Text}}{{if .Arrow}}<span class="ext" aria-hidden="true">↗</span>{{end}}</a>{{else}}<span class="{{.Class}}" title="{{$heading}}">{{.Text}}</span>{{end}}{{end}}
+{{define "stats"}}{{t "picked" .Stats.Stories}}{{with .Stats.ArticlesReceived}}{{t "clause"}}{{t "received" .}}{{end}}{{end}}

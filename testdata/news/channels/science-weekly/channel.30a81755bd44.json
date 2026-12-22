@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "science-weekly",
+  "title": "Science, weekly",
+  "latest": {
+    "id": "2026-w39",
+    "date": "2026-09-27",
+    "generated_at": "2026-09-27T08:00:00+02:00",
+    "summary": "The week in one page.",
+    "stats": {
+      "stories": 1
+    },
+    "href": "issues/2026-w39.6cc0dbf5455b.json"
+  },
+  "archives": [
+    {
+      "from": "2026-09-27",
+      "to": "2026-09-27",
+      "issues": 1,
+      "href": "archive-2026.a83068ab45a6.json"
+    }
+  ]
+}

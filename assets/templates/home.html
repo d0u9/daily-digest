@@ -1,0 +1,52 @@
+{{define "main"}}
+{{with .Date}}{{template "portal" $}}{{else}}<h1>{{t "site"}}</h1><p>{{t "no_issue"}}</p>{{end}}
+{{end}}
+{{define "portal"}}{{$view := .}}
+<div class="portal">
+<header class="dash-head">
+<div>
+<h1>{{date "day_format" .Date}} {{weekday .Date}}</h1>
+<p class="dash-sub">{{if .Today}}{{t "todays"}}{{else}}{{t "newest_is" .Date}}{{end}}{{with .Issue}} · {{template "stats" .}}{{end}}</p>
+</div>
+<div class="dash-actions">
+{{if gt (len .Channels) 1}}<div class="tabs" role="group" aria-label="{{t "whose"}}">
+{{range .Channels}}<a{{if eq .ID $view.Channel.ID}} aria-current="page"{{end}} href="/home/{{.ID}}">{{.Title}}</a>
+{{end}}</div>{{end}}
+{{with .Issue}}<a class="button" href="{{address .Channel .Date .ID}}">{{t "read"}}</a>{{end}}
+</div>
+</header>
+{{with .Issue}}{{template "blocks" .}}{{else}}<p class="muted">{{t "no_issue_that_day" .Channel.Title}}</p>{{end}}
+<nav class="portal-foot muted"><a href="{{address .Channel.ID}}">{{t "all_of" .Channel.Title}}</a> · <a href="/months">{{t "all_months"}}</a></nav>
+</div>
+{{end}}
+{{define "blocks"}}{{$issue := .}}
+{{if gt (len .Sections) 1}}<nav class="toc" aria-label="{{t "sections"}}">
+{{range $i, $s := .Sections}}<a class="chip" href="#section-{{add $i 1}}">{{.Title}}<span class="chip-count">{{len .Stories}}</span></a>
+{{end}}</nav>{{end}}
+<div class="cards">
+<div class="cards-lead">
+{{with .Highlights}}<section class="card block front-block">
+<h2>{{t "front"}}</h2>
+{{with index . 0}}{{$why := .Why}}{{with index $issue.Stories .Story}}{{template "story-title" (titled "top-title" false .)}}
+<p class="top-why">{{$why}}</p>{{end}}{{end}}
+<ol class="titles">
+{{range slice . 1}}{{with index $issue.Stories .Story}}<li class="line">{{template "story-title" (brief "line-text" .)}}</li>
+{{end}}{{end}}</ol>
+</section>{{end}}
+<section class="card block summary-block">
+<h2>{{t "summary"}}</h2>
+<div class="fits">{{range sentences .Summary}}<p>{{.}}</p>
+{{end}}</div>
+</section>
+</div>
+<div class="cards-sections">
+{{range $n, $s := .Sections}}<section class="card block" id="section-{{add $n 1}}">
+<h2><a href="{{address $issue.Channel $issue.Date $issue.ID}}#section-{{add $n 1}}"><span>{{.Title}}</span><span class="count">{{len .Stories}}</span></a></h2>
+<ul class="titles">
+{{range $i, $story := $issue.Preview .}}{{if $i}}<li class="line">{{template "story-title" (brief "line-text" .)}}</li>
+{{else}}<li>{{template "story-title" (titled "title" false .)}}<span class="gist">{{.Summary}}</span></li>
+{{end}}{{end}}</ul>
+</section>
+{{end}}</div>
+</div>
+{{end}}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "alice",
+  "title": "alice",
+  "latest": {
+    "id": "2026-09-27",
+    "date": "2026-09-27",
+    "generated_at": "2026-09-27T07:30:12+02:00",
+    "headline": "Bridge opening delayed again",
+    "summary": "The bridge is delayed again.\nA compiler release drops two platforms.",
+    "stats": {
+      "stories": 3,
+      "articles_received": 214
+    },
+    "href": "issues/2026-09-27.35fc8821b46a.json"
+  },
+  "archives": [
+    {
+      "from": "2026-09-26",
+      "to": "2026-09-27",
+      "issues": 2,
+      "href": "archive-2026-09.71eecd35f5d6.json"
+    },
+    {
+      "from": "2026-08-31",
+      "to": "2026-08-31",
+      "issues": 1,
+      "href": "archive-2026-08.b69101b79f0a.json"
+    }
+  ]
+}

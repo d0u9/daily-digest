@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "channel": "bob",
+  "id": "2026-09-26",
+  "date": "2026-09-26",
+  "generated_at": "2026-09-26T07:31:40+02:00",
+  "headline": "Compiler release drops two old platforms",
+  "summary": "One release matters today.",
+  "stats": {
+    "stories": 1,
+    "articles_received": 96
+  },
+  "highlights": [
+    {
+      "story": "compiler",
+      "why": "The upgrade notes are worth the time."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Technology",
+      "stories": [
+        "compiler"
+      ]
+    }
+  ],
+  "stories": {
+    "compiler": {
+      "title": "Compiler release drops two old platforms",
+      "summary": "Users of the old platforms must stay on the last release.",
+      "articles": [
+        {
+          "title": "Compiler release drops two old platforms",
+          "url": "https://tech.example/compiler",
+          "published_at": "2026-09-26T18:00:00+02:00",
+          "source": {
+            "name": "Sample Tech",
+            "site": "tech.example"
+          }
+        }
+      ]
+    }
+  }
+}

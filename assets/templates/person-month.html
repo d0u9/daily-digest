@@ -1,0 +1,10 @@
+{{define "title"}}{{.Channel.Title}} · {{.Month.Month}}{{end}}
+{{define "main"}}{{$id := .Channel.ID}}
+<nav class="muted"><a href="/">{{t "home"}}</a> · <a href="{{address $id}}">{{.Channel.Title}}</a>{{with .Older}} · <a href="{{address $id .Month}}">← {{.Month}}</a>{{end}}{{with .Newer}} · <a href="{{address $id .Month}}">{{.Month}} →</a>{{end}}</nav>
+<h1>{{.Channel.Title}} · {{.Month.Month}}</h1>
+{{range .Month.Days}}{{range .People}}{{range .Issues}}<a class="card day" href="{{address $id .Date .ID}}">
+<strong>{{.Date}}</strong> <span class="muted">{{weekday .Date}} · {{t "stories" .Stats.Stories}}</span>
+<p>{{.Summary}}</p>
+</a>
+{{end}}{{end}}{{end}}
+{{end}}

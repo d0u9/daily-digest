@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "bob",
+  "title": "bob",
+  "latest": {
+    "id": "2026-09-26",
+    "date": "2026-09-26",
+    "generated_at": "2026-09-26T07:31:40+02:00",
+    "headline": "Compiler release drops two old platforms",
+    "summary": "One release matters today.",
+    "stats": {
+      "stories": 1,
+      "articles_received": 96
+    },
+    "href": "issues/2026-09-26.b8a1962d88fa.json"
+  },
+  "archives": [
+    {
+      "from": "2026-09-26",
+      "to": "2026-09-26",
+      "issues": 1,
+      "href": "archive-2026-09.9ed39909c413.json"
+    }
+  ]
+}

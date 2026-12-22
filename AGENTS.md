@@ -202,13 +202,17 @@ it. See [README.md](README.md).
   HTTP server reports a client fault; `info`: start and stop; `debug`: a fault
   that costs nobody an answer, such as a client that did not wait or a query
   that starts again.
+- **Pinned images and actions.** The `Dockerfile` names its base images by
+  digest and `.github/workflows` names actions by commit hash, each with its
+  version beside it. The Go version in the `Dockerfile` and in `go.mod` is the
+  same.
 - **Function length.** At most 100 lines.
 - **Formats.** Change in place; no old format is kept working.
 - **Checks.** The command under "Checks" in the README.
 - **Guards**, all in `guard_test.go`: `TestGuardImports` (modules),
   `TestGuardLogging`, `TestGuardSideEffects` (no writes, processes or embedded
   files), `TestGuardFiles` (who reads files, and no absolute path in the code),
-  `TestGuardFunctionLength`, `TestGuardLanguage`,
+  `TestGuardFunctionLength`, `TestGuardLanguage`, `TestGuardPins`,
   `TestGuardOwnershipTable` and `TestGuardRulesFile` (this list).
 - **Rules without a guard**, kept by review: storage, scope of action and
   approvals, which are about actions and not code; private data, because a list

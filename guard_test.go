@@ -248,6 +248,30 @@ func TestGuardLanguage(t *testing.T) {
 	}
 }
 
+// Base images and actions are named by hash, and Go has one version.
+func TestGuardPins(t *testing.T) {
+	docker, workflow := read(t, "Dockerfile"), read(t, ".github/workflows/image.yaml")
+	images := regexp.MustCompile(`(?m)^FROM .*$`).FindAllString(docker, -1)
+	actions := regexp.MustCompile(`(?m)uses: .*$`).FindAllString(workflow, -1)
+	if len(images) == 0 || len(actions) == 0 {
+		t.Fatalf("%d images, %d actions", len(images), len(actions))
+	}
+	for _, image := range images {
+		if !regexp.MustCompile(`:[^@ ]+@sha256:[0-9a-f]{64}( AS \w+)?$`).MatchString(image) {
+			t.Errorf("not pinned: %s", image)
+		}
+	}
+	for _, action := range actions {
+		if !regexp.MustCompile(`@[0-9a-f]{40} # v[0-9.]+$`).MatchString(action) {
+			t.Errorf("not pinned: %s", action)
+		}
+	}
+	version := regexp.MustCompile(`(?m)^go (.+)$`).FindStringSubmatch(read(t, "go.mod"))
+	if version == nil || !strings.Contains(docker, "golang:"+version[1]+"-") {
+		t.Errorf("the Dockerfile does not build with the Go version of go.mod, %v", version)
+	}
+}
+
 // Every owner the ownership table names is in the code: a function, a type, a
 // function of the templates or a key of the locales.
 func TestGuardOwnershipTable(t *testing.T) {

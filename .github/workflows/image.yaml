@@ -1,0 +1,147 @@
+# Check every change; from master and from tags v<version>, also publish
+# ghcr.io/<owner>/daily-digest. An image is tagged with the first 12 digits of
+# its commit hash and never replaced. latest names the image of the newest
+# commit on master, and a tag v<version> names the image of its commit <version>.
+# Actions are named by commit hash; the comment says which release that is.
+name: image
+
+on:
+  pull_request:
+  push:
+    branches: ["master"]
+    tags: ["v*"]
+
+# A newer push replaces the run of a pull request. Runs for a commit wait for
+# each other, so its version tag finds the image its push to master published.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # there are no dependencies to keep
+      - name: Format, vet and test
+        run: test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build for this machine
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: daily-digest:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Try the image on the examples
+        run: |
+          docker run --detach --name try --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --publish 127.0.0.1:8080:8080 \
+            --volume "$PWD/config.example.json:/etc/daily-digest/config.json:ro" \
+            --volume "$PWD/testdata/news:/data:ro" \
+            daily-digest:test -config /etc/daily-digest/config.json -data /data
+          trap 'docker logs try' EXIT
+          shows() {
+            curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-all-errors \
+              --output page "http://127.0.0.1:8080$1"
+            grep --quiet "$2" page
+          }
+          shows / 'class="portal"'
+          shows /c/alice/2026-09-27 'class="digest"'
+          shows /static/style.css portal
+          docker stop try
+          test "$(docker inspect --format '{{.State.ExitCode}}' try)" = 0
+
+  # Apart from the jobs above, so that only this one may write packages.
+  publish:
+    needs: image
+    if: github.ref == 'refs/heads/master' || github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Name the image
+        id: image
+        run: |
+          name="ghcr.io/${GITHUB_REPOSITORY_OWNER}/daily-digest"
+          tagged="$name:${GITHUB_SHA::12}"
+          # Only a clear "not found" allows publishing: any other failure could
+          # hide an image that must not be replaced.
+          if error="$(docker buildx imagetools inspect "$tagged" 2>&1 > /dev/null)"; then
+            published=true
+          elif [[ "$error" == *"not found"* ]]; then
+            published=false
+          else
+            echo "$error" >&2
+            exit 1
+          fi
+          {
+            echo "name=$name"
+            echo "tagged=$tagged"
+            echo "published=$published"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        if: steps.image.outputs.published == 'false'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.image.outputs.tagged }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Runs of two commits may end in either order, and an old one may be run
+      # again: only the newest commit moves latest.
+      - name: Move latest
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.image.outputs.name }}
+          TAGGED: ${{ steps.image.outputs.tagged }}
+        run: |
+          newest="$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)"
+          if [[ "$newest" == "$GITHUB_SHA" ]]; then
+            docker buildx imagetools create --tag "$NAME:latest" "$TAGGED"
+          else
+            echo "master is at $newest; latest stays"
+          fi
+
+      - name: Add the version
+        if: github.ref_type == 'tag'
+        env:
+          NAME: ${{ steps.image.outputs.name }}
+          TAGGED: ${{ steps.image.outputs.tagged }}
+        run: docker buildx imagetools create --tag "$NAME:${GITHUB_REF_NAME#v}" "$TAGGED"

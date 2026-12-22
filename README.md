@@ -38,9 +38,52 @@ A time is written with its unit, such as `10s`, `2m` or `8760h`. Every key but
 directory in the file is relative to the file; in a flag, to the working
 directory. Configuration is read once, at start.
 
-In a container, mount the configuration file and the data directory read-only.
-Mount the directory that holds `index.json`, not the file: `ai-digest`
-replaces the file, and a mount of the file itself would keep the old one.
+## Docker
+
+GitHub Actions publishes `ghcr.io/d0u9/daily-digest` for amd64 and arm64 from
+every push to `master`:
+
+| Tag | Names |
+|---|---|
+| `latest` | The newest commit on `master`; it moves with every push |
+| `0123456789ab` | One commit, by the first 12 digits of its hash; never replaced |
+| `1.2.3` | The commit with the Git tag `v1.2.3`, if there is one |
+
+Follow `latest` to roll forward, and name a hash to go back to it.
+
+```yaml
+services:
+  daily-digest:
+    image: ghcr.io/d0u9/daily-digest:latest
+    pull_policy: always
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - ./config.json:/etc/daily-digest/config.json:ro
+      - /path/to/data:/data:ro
+```
+
+```json
+{
+  "listen": ":8080",
+  "data_dir": "/data",
+  "language": "zh",
+  "remember": "8760h",
+  "timeouts": { "read_header": "10s", "write": "30s", "idle": "2m", "shutdown": "8s" },
+  "log": { "level": "info", "format": "json" }
+}
+```
+
+- The image holds the assets and sets `-assets` itself.
+- Mount the directory that holds `index.json`, not the file: `ai-digest`
+  replaces the file, and a mount of the file itself would keep the old one.
+- The service runs as uid 65532, which must be able to read both mounts; or
+  set `user:` to the owner of the data.
+- The container keeps no state, so it needs no volume of its own.
+- The image has no shell. Read its log with `docker logs`.
 
 ## Addresses
 
